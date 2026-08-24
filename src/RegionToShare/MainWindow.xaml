@@ -76,6 +76,6 @@
               Data="M 20,0 L80,40 L20,80 Z" />
       </Grid>
     </Grid>
-    <Image x:Name="RenderTarget" Visibility="Hidden" MouseDown="SubLayer_MouseDown" />
+    <Border x:Name="RenderTargetHost" Visibility="Hidden" MouseDown="SubLayer_MouseDown" />
   </Grid>
 </Window>

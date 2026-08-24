@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using RegionToShare.Interop;
 using RegionToShare.Properties;
 using Throttle;
 using TomsToolbox.Essentials;
@@ -25,6 +26,7 @@ public partial class MainWindow
 
     private IntPtr _windowHandle;
     private RecordingWindow? _recordingWindow;
+    private IScreenMirrorHost? _mirrorHost;
 
     private POINT _debugOffset;
 
@@ -209,11 +211,15 @@ public partial class MainWindow
             return;
 
         InfoArea.Visibility = Visibility.Collapsed;
-        RenderTarget.Visibility = Visibility.Visible;
+        RenderTargetHost.Visibility = Visibility.Visible;
 
         ValidateSettings();
 
-        _recordingWindow = new RecordingWindow(RenderTarget, Settings.DrawShadowCursor, Settings.FramesPerSecond, _debugOffset);
+        _mirrorHost = new MagnifierHost();
+        RenderTargetHost.Child = _mirrorHost.Element;
+        _mirrorHost.SetSourceRect(NativeWindowRect);
+
+        _recordingWindow = new RecordingWindow(this);
 
         NativeWindowRect -= GlassFrameThickness;
 
@@ -226,9 +232,13 @@ public partial class MainWindow
         _recordingWindow.Closed += (_, _) =>
         {
             InfoArea.Visibility = Visibility.Visible;
-            RenderTarget.Visibility = Visibility.Hidden;
+            RenderTargetHost.Visibility = Visibility.Hidden;
             WindowStyle = WindowStyle.ThreeDBorderWindow;
             ResizeMode = ResizeMode.CanResize;
+
+            _mirrorHost?.Dispose();
+            _mirrorHost = null;
+            RenderTargetHost.Child = null;
 
             _recordingWindow = null;
 
@@ -326,6 +336,7 @@ public partial class MainWindow
             return;
 
         _recordingWindow?.UpdateSizeAndPos(NativeWindowRect);
+        _mirrorHost?.SetSourceRect(NativeWindowRect);
 
         var rect = NativeWindowRect - GlassFrameThickness;
         Extend = rect.Width + "x" + rect.Height;
