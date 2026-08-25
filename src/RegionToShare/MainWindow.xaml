@@ -55,10 +55,6 @@
                   ItemsSource="{Binding SupportedFramesPerSecond}"
                   Width="65" />
         <Decorator Style="{StaticResource Padding}"/>
-        <CheckBox Content="Draw shadow cursor"
-                  VerticalAlignment="Center"
-                  IsChecked="{Binding DrawShadowCursor, Source={x:Static properties:Settings.Default}}" />
-        <Decorator Style="{StaticResource Padding}"/>
         <CheckBox Content="Start activated"
                   VerticalAlignment="Center"
                   IsChecked="{Binding StartActivated, Source={x:Static properties:Settings.Default}}" />
@@ -76,6 +72,6 @@
               Data="M 20,0 L80,40 L20,80 Z" />
       </Grid>
     </Grid>
-    <Image x:Name="RenderTarget" Visibility="Hidden" MouseDown="SubLayer_MouseDown" />
+    <Border x:Name="RenderTargetHost" Visibility="Hidden" MouseDown="SubLayer_MouseDown" />
   </Grid>
 </Window>

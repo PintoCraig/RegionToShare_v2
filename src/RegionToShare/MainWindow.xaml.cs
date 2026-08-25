@@ -8,6 +8,7 @@ using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using RegionToShare.Interop;
 using RegionToShare.Properties;
 using Throttle;
 using TomsToolbox.Essentials;
@@ -15,6 +16,7 @@ using TomsToolbox.Wpf;
 using TomsToolbox.Wpf.Styles;
 using static RegionToShare.NativeMethods;
 using static RegionToShare.ExtensionMethods;
+using Brush = System.Windows.Media.Brush;
 
 namespace RegionToShare;
 
@@ -24,6 +26,7 @@ public partial class MainWindow
 
     private IntPtr _windowHandle;
     private RecordingWindow? _recordingWindow;
+    private IScreenMirrorHost? _mirrorHost;
 
     private POINT _debugOffset;
 
@@ -208,11 +211,15 @@ public partial class MainWindow
             return;
 
         InfoArea.Visibility = Visibility.Collapsed;
-        RenderTarget.Visibility = Visibility.Visible;
+        RenderTargetHost.Visibility = Visibility.Visible;
 
         ValidateSettings();
 
-        _recordingWindow = new RecordingWindow(RenderTarget, Settings.DrawShadowCursor, Settings.FramesPerSecond, _debugOffset);
+        _mirrorHost = new MagnifierHost(Settings.FramesPerSecond);
+        RenderTargetHost.Child = _mirrorHost.Element;
+        _mirrorHost.SetSourceRect(NativeWindowRect);
+
+        _recordingWindow = new RecordingWindow(this);
 
         NativeWindowRect -= GlassFrameThickness;
 
@@ -225,9 +232,13 @@ public partial class MainWindow
         _recordingWindow.Closed += (_, _) =>
         {
             InfoArea.Visibility = Visibility.Visible;
-            RenderTarget.Visibility = Visibility.Hidden;
+            RenderTargetHost.Visibility = Visibility.Hidden;
             WindowStyle = WindowStyle.ThreeDBorderWindow;
             ResizeMode = ResizeMode.CanResize;
+
+            _mirrorHost?.Dispose();
+            _mirrorHost = null;
+            RenderTargetHost.Child = null;
 
             _recordingWindow = null;
 
@@ -247,13 +258,9 @@ public partial class MainWindow
         {
             var settings = Settings.Default;
 
-            settings.FramesPerSecond = SupportedFramesPerSecond.Contains(settings.FramesPerSecond) ? settings.FramesPerSecond : 15;
+            settings.FramesPerSecond = ClampFramesPerSecond(settings.FramesPerSecond);
 
-            try
-            {
-                ColorConverter.ConvertFromString(settings.ThemeColor);
-            }
-            catch
+            if (!IsValidThemeColor(settings.ThemeColor))
             {
                 settings.ThemeColor = nameof(Colors.SteelBlue);
             }
@@ -329,6 +336,7 @@ public partial class MainWindow
             return;
 
         _recordingWindow?.UpdateSizeAndPos(NativeWindowRect);
+        _mirrorHost?.SetSourceRect(NativeWindowRect);
 
         var rect = NativeWindowRect - GlassFrameThickness;
         Extend = rect.Width + "x" + rect.Height;
@@ -365,6 +373,11 @@ public partial class MainWindow
 
     private bool TryParseSize(string value, out SIZE size)
     {
+        return TryParseSize(value, MinWidth, MinHeight, out size);
+    }
+
+    internal static bool TryParseSize(string value, double minWidth, double minHeight, out SIZE size)
+    {
         size = Size.Empty;
 
         try
@@ -378,7 +391,25 @@ public partial class MainWindow
 
             size = new SIZE(width, height);
 
-            return size.Width >= MinWidth && size.Height >= MinHeight;
+            return size.Width >= minWidth && size.Height >= minHeight;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal static int ClampFramesPerSecond(int value)
+    {
+        return SupportedFramesPerSecond.Contains(value) ? value : 60;
+    }
+
+    internal static bool IsValidThemeColor(string? value)
+    {
+        try
+        {
+            ColorConverter.ConvertFromString(value);
+            return true;
         }
         catch
         {

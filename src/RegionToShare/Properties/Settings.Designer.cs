@@ -37,7 +37,7 @@ namespace RegionToShare.Properties {
         
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("15")]
+        [global::System.Configuration.DefaultSettingValueAttribute("60")]
         public int FramesPerSecond {
             get {
                 return ((int)(this["FramesPerSecond"]));
@@ -46,19 +46,7 @@ namespace RegionToShare.Properties {
                 this["FramesPerSecond"] = value;
             }
         }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("False")]
-        public bool DrawShadowCursor {
-            get {
-                return ((bool)(this["DrawShadowCursor"]));
-            }
-            set {
-                this["DrawShadowCursor"] = value;
-            }
-        }
-        
+
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("SteelBlue")]
