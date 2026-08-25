@@ -55,10 +55,6 @@
                   ItemsSource="{Binding SupportedFramesPerSecond}"
                   Width="65" />
         <Decorator Style="{StaticResource Padding}"/>
-        <CheckBox Content="Draw shadow cursor"
-                  VerticalAlignment="Center"
-                  IsChecked="{Binding DrawShadowCursor, Source={x:Static properties:Settings.Default}}" />
-        <Decorator Style="{StaticResource Padding}"/>
         <CheckBox Content="Start activated"
                   VerticalAlignment="Center"
                   IsChecked="{Binding StartActivated, Source={x:Static properties:Settings.Default}}" />

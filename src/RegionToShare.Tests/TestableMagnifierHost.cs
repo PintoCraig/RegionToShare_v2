@@ -10,7 +10,7 @@ namespace RegionToShare.Tests;
 /// </summary>
 internal sealed class TestableMagnifierHost : MagnifierHost
 {
-    public TestableMagnifierHost(IMagnificationApi api) : base(api)
+    public TestableMagnifierHost(IMagnificationApi api) : base(framesPerSecond: 60, api)
     {
     }
 

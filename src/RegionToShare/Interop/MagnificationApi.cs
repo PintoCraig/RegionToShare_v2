@@ -23,6 +23,14 @@ internal interface IMagnificationApi
     bool MagSetWindowSource(IntPtr hwnd, NativeMethods.RECT sourceRect);
 
     bool MagSetWindowTransform(IntPtr hwnd, MAGTRANSFORM transform);
+
+    /// <summary>
+    /// Forces the magnifier window to repaint. Needed on a periodic basis, not just when the
+    /// source rect itself changes - the source region's own content (a video playing, a tab
+    /// switch, text being highlighted) can change without MagSetWindowSource ever being
+    /// called again, and the magnifier doesn't reliably pick that up on its own.
+    /// </summary>
+    bool InvalidateWindow(IntPtr hwnd);
 }
 
 internal sealed class Win32MagnificationApi : IMagnificationApi
@@ -47,4 +55,7 @@ internal sealed class Win32MagnificationApi : IMagnificationApi
 
     public bool MagSetWindowTransform(IntPtr hwnd, MAGTRANSFORM transform) =>
         MagnificationNativeMethods.MagSetWindowTransform(hwnd, ref transform);
+
+    public bool InvalidateWindow(IntPtr hwnd) =>
+        MagnificationNativeMethods.InvalidateRect(hwnd, IntPtr.Zero, false);
 }

@@ -47,6 +47,14 @@ internal static class MagnificationNativeMethods
     public static extern bool DestroyWindow(IntPtr hWnd);
 
     /// <summary>
+    /// Forces the whole client area to repaint. Passing null for lpRect invalidates the
+    /// entire window. See MagnifierHost's periodic refresh for why this is needed.
+    /// </summary>
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool InvalidateRect(IntPtr hWnd, IntPtr lpRect, [MarshalAs(UnmanagedType.Bool)] bool bErase);
+
+    /// <summary>
     /// A 3x3 magnification transformation matrix, as used by <see cref="MagSetWindowTransform"/>.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]

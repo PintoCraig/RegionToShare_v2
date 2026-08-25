@@ -10,6 +10,7 @@ internal sealed class FakeMagnificationApi : IMagnificationApi
     public int DestroyWindowCallCount { get; private set; }
     public int MagSetWindowTransformCallCount { get; private set; }
     public int MagSetWindowSourceCallCount { get; private set; }
+    public int InvalidateWindowCallCount { get; private set; }
     public NativeMethods.RECT? LastSourceRect { get; private set; }
     public MAGTRANSFORM? LastTransform { get; private set; }
 
@@ -52,5 +53,11 @@ internal sealed class FakeMagnificationApi : IMagnificationApi
         MagSetWindowTransformCallCount++;
         LastTransform = transform;
         return MagSetWindowTransformReturns;
+    }
+
+    public bool InvalidateWindow(IntPtr hwnd)
+    {
+        InvalidateWindowCallCount++;
+        return true;
     }
 }

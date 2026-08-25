@@ -86,11 +86,12 @@ public class MagnifierHostLifecycleTests
             host.SetSourceRect(new NativeMethods.RECT { Left = 0, Top = 0, Right = 100, Bottom = 100 });
 
             Assert.Equal(0, api.MagSetWindowSourceCallCount);
+            Assert.Equal(0, api.InvalidateWindowCallCount);
         });
     }
 
     [Fact]
-    public void SetSourceRect_AfterBuild_ForwardsToMagSetWindowSource()
+    public void SetSourceRect_AfterBuild_ForwardsToMagSetWindowSourceAndInvalidatesWindow()
     {
         StaThread.Run(() =>
         {
@@ -102,6 +103,7 @@ public class MagnifierHostLifecycleTests
             host.SetSourceRect(rect);
 
             Assert.Equal(1, api.MagSetWindowSourceCallCount);
+            Assert.Equal(1, api.InvalidateWindowCallCount);
             Assert.Equal(rect.Left, api.LastSourceRect!.Value.Left);
             Assert.Equal(rect.Top, api.LastSourceRect!.Value.Top);
             Assert.Equal(rect.Right, api.LastSourceRect!.Value.Right);
@@ -127,6 +129,7 @@ public class MagnifierHostLifecycleTests
             }
 
             Assert.Equal(5, api.MagSetWindowSourceCallCount);
+            Assert.Equal(5, api.InvalidateWindowCallCount);
         });
     }
 }

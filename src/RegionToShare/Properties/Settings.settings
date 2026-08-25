@@ -6,10 +6,7 @@
       <Value Profile="(Default)" />
     </Setting>
     <Setting Name="FramesPerSecond" Type="System.Int32" Scope="User">
-      <Value Profile="(Default)">15</Value>
-    </Setting>
-    <Setting Name="DrawShadowCursor" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">False</Value>
+      <Value Profile="(Default)">60</Value>
     </Setting>
     <Setting Name="ThemeColor" Type="System.String" Scope="User">
       <Value Profile="(Default)">SteelBlue</Value>

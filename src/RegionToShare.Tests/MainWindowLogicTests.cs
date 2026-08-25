@@ -76,9 +76,9 @@ public class ClampFramesPerSecondTests
     [InlineData(25)]
     [InlineData(100)]
     [InlineData(-5)]
-    public void UnsupportedValue_FallsBackTo15(int unsupportedValue)
+    public void UnsupportedValue_FallsBackTo60(int unsupportedValue)
     {
-        Assert.Equal(15, MainWindow.ClampFramesPerSecond(unsupportedValue));
+        Assert.Equal(60, MainWindow.ClampFramesPerSecond(unsupportedValue));
     }
 }
 

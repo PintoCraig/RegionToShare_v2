@@ -215,7 +215,7 @@ public partial class MainWindow
 
         ValidateSettings();
 
-        _mirrorHost = new MagnifierHost();
+        _mirrorHost = new MagnifierHost(Settings.FramesPerSecond);
         RenderTargetHost.Child = _mirrorHost.Element;
         _mirrorHost.SetSourceRect(NativeWindowRect);
 
@@ -401,7 +401,7 @@ public partial class MainWindow
 
     internal static int ClampFramesPerSecond(int value)
     {
-        return SupportedFramesPerSecond.Contains(value) ? value : 15;
+        return SupportedFramesPerSecond.Contains(value) ? value : 60;
     }
 
     internal static bool IsValidThemeColor(string? value)
